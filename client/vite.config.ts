@@ -7,13 +7,17 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(async () => ({
+  plugins: [
+    react(),
+    process.env.GMC_CLOUDFLARE_BUILD === '1' && (await import('@cloudflare/vite-plugin')).cloudflare(),
+  ],
   define: {
     'import.meta.env.VITE_LOCAL_MODE': JSON.stringify(process.env.LOCAL_MODE === 'true' ? 'true' : ''),
   },
   build: {
-    sourcemap: true, // aid post-deploy debugging to pinpoint runtime errors
+    sourcemap: false,
+    minify: 'esbuild',
   },
   server: {
     fs: {
@@ -26,4 +30,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))
